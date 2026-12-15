@@ -1,6 +1,6 @@
 name: mailbox-sync
 
-# Public scheduler for WALBY BOM (free runners). It only calls the cron endpoints with a secret kept in repo secrets.
+# Public scheduler for WALBY BOM (free runners). It only calls the read-only sync endpoint with a secret kept in repo secrets.
 # No application code lives in this repository.
 on:
   schedule:
@@ -22,21 +22,5 @@ jobs:
           code=$(curl -sS -o /tmp/out.json -w '%{http_code}' --max-time 90 \
             -H "Authorization: Bearer ${CRON_SECRET}" \
             "https://walby-bom-pilot.vercel.app/api/cron/mailbox-ingest")
-          echo "HTTP ${code}"
-          [ "${code}" = "200" ]
-
-  notify:
-    # Notify tick (OD-6, owner GO 2026-12-15): Critical escalation, 07:30/17:00 Lisbon digests, person events, retention.
-    runs-on: ubuntu-latest
-    timeout-minutes: 3
-    steps:
-      - name: Call the notify route
-        env:
-          CRON_SECRET: ${{ secrets.CRON_SECRET }}
-        run: |
-          set -eu
-          code=$(curl -sS -o /tmp/out.json -w '%{http_code}' --max-time 90 \
-            -H "Authorization: Bearer ${CRON_SECRET}" \
-            "https://walby-bom-pilot.vercel.app/api/cron/notify")
           echo "HTTP ${code}"
           [ "${code}" = "200" ]
